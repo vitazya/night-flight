@@ -29,10 +29,10 @@ table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:center;f
 <h1>Ночное время полёта</h1>
 <div class="g">
 <h2>Аэропорт взлёта</h2><h2>Аэропорт посадки</h2>
-<label>Время отправления<input type="time" id="d"></label><label>Время прибытия<input type="time" id="a"></label>
-<label>Время взлёта<input type="time" id="t1"></label><label>Время посадки<input type="time" id="t2"></label>
-<label>Рассвет<input type="time" id="e1"></label><label>Рассвет<input type="time" id="e2"></label>
-<label>Закат<input type="time" id="s1"></label><label>Закат<input type="time" id="s2"></label>
+<label>Время отправления<input type="text" inputmode="numeric" maxlength="5" placeholder="--:--" autocomplete="off" id="d"></label><label>Время прибытия<input type="text" inputmode="numeric" maxlength="5" placeholder="--:--" autocomplete="off" id="a"></label>
+<label>Время взлёта<input type="text" inputmode="numeric" maxlength="5" placeholder="--:--" autocomplete="off" id="t1"></label><label>Время посадки<input type="text" inputmode="numeric" maxlength="5" placeholder="--:--" autocomplete="off" id="t2"></label>
+<label>Рассвет<input type="text" inputmode="numeric" maxlength="5" placeholder="--:--" autocomplete="off" id="e1"></label><label>Рассвет<input type="text" inputmode="numeric" maxlength="5" placeholder="--:--" autocomplete="off" id="e2"></label>
+<label>Закат<input type="text" inputmode="numeric" maxlength="5" placeholder="--:--" autocomplete="off" id="s1"></label><label>Закат<input type="text" inputmode="numeric" maxlength="5" placeholder="--:--" autocomplete="off" id="s2"></label>
 </div>
 <div id="out" aria-live="polite"></div>
 </main><script>
@@ -40,13 +40,14 @@ const $=id=>document.getElementById(id);
 const K=["e1","e2","s1","s2","t1","t2","d","a"];let s={};
 try{s=JSON.parse(localStorage.getItem("night2"))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem("night2",JSON.stringify(s))}catch(e){}};
-const min=v=>v?+v.slice(0,2)*60+ +v.slice(3):null;
+const min=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v||"")?+v.slice(0,2)*60+ +v.slice(3):null;
+const fmt=v=>{let d=v.replace(/\D/g,"");if(d[0]>"2")d="0"+d;d=d.slice(0,4);return d.length>2?d.slice(0,2)+":"+d.slice(2):d};
 const hm=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
 const mod=x=>((x%1440)+1440)%1440;
 const mix=(a,b,f)=>a+(mod(b-a+720)-720)*f;
 function calc(){save();const v=["d","t1","t2","a","s1","e1","s2","e2"].map(k=>min(s[k]));
 const out=$("out");
-if(v.includes(null)){out.textContent="Заполните все поля для обоих аэропортов.";return}
+if(v.includes(null)){out.textContent="Заполните все поля для обоих аэропортов в формате 12:50.";return}
 let[d,t1,t2,a,s1,e1,s2,e2]=v;t1=d+mod(t1-d);const T=mod(t2-t1);t2=t1+T;a=t2+mod(a-t2);
 if(!T||a-d>=1440){out.textContent="Проверьте время: отправление, взлёт, посадка и прибытие должны идти по порядку.";return}
 const isN=(t,f)=>{const x=mix(s1,s2,f),y=mix(e1,e2,f);return mod(t-x)<mod(y-x)};
@@ -75,7 +76,7 @@ out.innerHTML="<table><thead><tr><th></th><th>Отправление – при�
 meet.map(([n,m])=>`<div class="meet">${n=="З"?"Встреча с темнотой":"Встреча с рассветом"}: ${hm(mod(Math.round(m)))}</div>`).join("")}
 let zoom=false;
 $("out").onclick=e=>{if(e.target.id!="zm")return;zoom=$("gr").classList.toggle("zoom");e.target.textContent=zoom?"Уменьшить график":"Увеличить график"};
-for(const k of K){$(k).value=s[k]||"";$(k).oninput=()=>{s[k]=$(k).value;calc()}}
+for(const k of K){$(k).value=s[k]||"";$(k).oninput=()=>{s[k]=$(k).value=fmt($(k).value);calc()}}
 calc();
 </script><script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");</script>
 </body></html>
